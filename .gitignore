@@ -1,0 +1,17 @@
+# Database
+tickets.db
+
+# Environments & credentials
+.env
+.env.local
+.env.*
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE & system generated files
+.gemini/
+.system_generated/
+*.log

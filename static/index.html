@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum SLA - Support Ticket Analyzer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Link index.css -->
+    <link rel="stylesheet" href="/static/index.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="glow-bg2"></div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 17L12 22L22 17" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Quantum SLA</h1>
+                    <p class="subtitle">AI-Powered Support Ticket Analyzer</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div id="llm-badge" class="badge badge-warning">Checking LLM Status...</div>
+                <div id="db-badge" class="badge badge-success">Checking Database...</div>
+                <button id="refresh-btn" class="btn btn-secondary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                    Refresh
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI Cards Grid -->
+        <section class="kpi-grid">
+            <div class="kpi-card" id="card-total">
+                <div class="kpi-header">
+                    <span class="kpi-title">Total Ingested Tickets</span>
+                    <span class="kpi-icon text-indigo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    </span>
+                </div>
+                <div class="kpi-value" id="kpi-total-val">-</div>
+                <div class="kpi-footer text-muted">Ingested from CSV</div>
+            </div>
+
+            <div class="kpi-card" id="card-resolved">
+                <div class="kpi-header">
+                    <span class="kpi-title">Resolution Rate</span>
+                    <span class="kpi-icon text-emerald">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </span>
+                </div>
+                <div class="kpi-value" id="kpi-resolved-val">-</div>
+                <div class="kpi-footer text-muted" id="kpi-resolved-sub">- resolved / - open</div>
+            </div>
+
+            <div class="kpi-card" id="card-rating">
+                <div class="kpi-header">
+                    <span class="kpi-title">Avg Customer Rating</span>
+                    <span class="kpi-icon text-amber">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </span>
+                </div>
+                <div class="kpi-value" id="kpi-rating-val">-</div>
+                <div class="kpi-footer text-muted">Satisfaction Score (1-5)</div>
+            </div>
+
+            <div class="kpi-card error-gradient" id="card-anomalies">
+                <div class="kpi-header">
+                    <span class="kpi-title">SLA & Data Anomalies</span>
+                    <span class="kpi-icon text-coral">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </span>
+                </div>
+                <div class="kpi-value text-coral" id="kpi-anomalies-val">-</div>
+                <div class="kpi-footer text-coral-light">Flagged for investigation</div>
+            </div>
+        </section>
+
+        <!-- Main Workspace: Console & Details -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Panel: Natural Language Query & SQL Terminal -->
+            <section class="panel query-panel">
+                <div class="panel-header">
+                    <h2>AI Data Operations Console</h2>
+                    <span class="panel-tag">NLP to SQL</span>
+                </div>
+                
+                <p class="panel-description">Query the tickets database in plain English. The AI agent generates, checks, and executes a read-only SQLite statement, returning both a natural language answer and the raw dataset.</p>
+
+                <!-- Search Input Form -->
+                <form id="query-form" class="query-form">
+                    <div class="input-wrapper">
+                        <input type="text" id="query-input" placeholder="e.g., How many critical tickets are currently unresolved?" required>
+                        <button type="submit" id="submit-btn" class="btn btn-primary">
+                            <span id="btn-text">Execute AI Query</span>
+                            <span id="btn-loader" class="loader hidden"></span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Recommendations / Sample Queries -->
+                <div class="suggestions-section">
+                    <span class="suggestions-label">Try these sample queries:</span>
+                    <div class="suggestions-list">
+                        <button class="suggestion-tag">How many tickets are currently open?</button>
+                        <button class="suggestion-tag">Which agent resolved the most tickets?</button>
+                        <button class="suggestion-tag">Show critical tickets unresolved over 12 hours</button>
+                        <button class="suggestion-tag">Average rating for Technical tickets</button>
+                    </div>
+                </div>
+
+                <!-- Query Status & Error Indicator -->
+                <div id="query-error" class="alert alert-danger hidden"></div>
+
+                <!-- Results Output Display -->
+                <div id="results-display" class="results-display hidden">
+                    <!-- LLM Summary Card -->
+                    <div class="response-card">
+                        <div class="response-header">
+                            <div class="icon-avatar">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            </div>
+                            <span class="response-title">AI Summary Insight</span>
+                        </div>
+                        <div id="query-answer" class="response-body"></div>
+                    </div>
+
+                    <!-- SQL Syntax Block -->
+                    <div class="sql-block">
+                        <div class="sql-header">
+                            <span>Generated SQLite SELECT</span>
+                            <button id="copy-sql-btn" class="btn btn-tiny">Copy SQL</button>
+                        </div>
+                        <pre><code class="language-sql" id="query-sql"></code></pre>
+                    </div>
+
+                    <!-- Raw Result Table -->
+                    <div class="result-table-wrapper">
+                        <div class="table-meta">
+                            <span id="result-count">0 rows returned</span>
+                        </div>
+                        <div class="table-scroll">
+                            <table id="result-table" class="data-table">
+                                <thead>
+                                    <tr id="result-thead-row"></tr>
+                                </thead>
+                                <tbody id="result-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: SLA Anomaly Center -->
+            <section class="panel anomalies-panel">
+                <div class="panel-header">
+                    <h2>SLA & Anomaly Center</h2>
+                    <span class="panel-tag tag-coral" id="anomalies-count-tag">- Flagged</span>
+                </div>
+                
+                <p class="panel-description">Outliers in resolution speed and high-priority SLA breaches are automatically detected using statistical IQR and rule-based tracking.</p>
+
+                <!-- Filter Anomaly List -->
+                <div class="anomaly-filters">
+                    <input type="text" id="anomaly-search" placeholder="Search anomalies by ticket ID or text..." class="filter-input">
+                    <select id="anomaly-filter-type" class="filter-select">
+                        <option value="all">All Types</option>
+                        <option value="SLA Breach">SLA Breaches</option>
+                        <option value="Statistical Outlier">Statistical Outliers</option>
+                        <option value="Response Delay">Response Delays</option>
+                    </select>
+                </div>
+
+                <!-- Anomalies List Table -->
+                <div class="anomaly-table-wrapper table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Ticket</th>
+                                <th>Status/Prio</th>
+                                <th>Category</th>
+                                <th>Detection Flag & Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="anomalies-tbody">
+                            <!-- Populated dynamically -->
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-8">Loading anomalies dashboard...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+        
+        <!-- Footer -->
+        <footer class="app-footer-bar">
+            <span>Quantum SLA Analyzer v1.0.0</span>
+            <span>DOTMappers Technical Assessment</span>
+        </footer>
+    </div>
+
+    <!-- Script index.js -->
+    <script src="/static/index.js"></script>
+</body>
+</html>
